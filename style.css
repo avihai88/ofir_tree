@@ -5,7 +5,7 @@
 
 :root{
   --sky:#d9e5e8; --paper:#fbfdfd; --ink:#17323a; --soft:#4b646b; --rule:#a9bfc4;
-  --blue:#1f5f8b; --green:#2f7048; --plum:#84416f; --ochre:#93610a;
+  --blue:#1f5f8b; --green:#2f7048; --plum:#84416f; --ochre:#93610a; --brick:#a23c2b; --indigo:#5a4a99;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -61,7 +61,7 @@ main{position:relative;flex:1;min-height:0;overflow:hidden}
 .card:hover,.stack button:hover{background:#e8f0f1}
 .card.on,.stack button.on{background:var(--c);color:#fff}
 .card.on span,.stack button.on small{color:#fff}
-.blue{--c:var(--blue)}.green{--c:var(--green)}.plum{--c:var(--plum)}.ochre{--c:var(--ochre)}
+.blue{--c:var(--blue)}.green{--c:var(--green)}.plum{--c:var(--plum)}.ochre{--c:var(--ochre)}.brick{--c:var(--brick)}.indigo{--c:var(--indigo)}
 .focus .dim{opacity:.32}
 
 .zoom{position:absolute;bottom:18px;right:18px;display:flex;gap:6px;z-index:2}
