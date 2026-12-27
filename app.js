@@ -1,7 +1,7 @@
 window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
   "use strict";
   const P = window.TREE.people, ROOT = window.TREE.roots;
-  const W = 172, H = 98, GAP = 14, COUPLE = 32, ROW_GAP = 78, LINE = 32;
+  const W = 204, H = 98, GAP = 14, COUPLE = 32, ROW_GAP = 78, LINE = 32;
   const $ = id => document.getElementById(id);
   const stage = $("stage"), world = $("world"), svg = $("branches"), cards = $("cards"), panel = $("panel");
   const NS = "http://www.w3.org/2000/svg";
@@ -289,7 +289,7 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
 
   function start() { // בטלפון מתחילים מלמטה, מהשורש, כדי שהטקסט יהיה קריא
     fit();
-    if (view.k < .5) { const a = area(), p = pos.chaim || pos[ROOT.father]; view.k = .72; view.x = a.x + a.w / 2 - (p.x - 60) * view.k; view.y = a.h - size.h * view.k - 74; apply(); }
+    if (small() && view.k < .5) { const a = area(), p = pos.chaim || pos[ROOT.father]; view.k = .72; view.x = a.x + a.w / 2 - (p.x - 60) * view.k; view.y = a.h - size.h * view.k - 74; apply(); }
   }
   layout(); start();
   const h = decodeURIComponent(location.hash.slice(1)); if (P[h]) select(h, true);
