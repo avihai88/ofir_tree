@@ -14,22 +14,22 @@
     ((P[id].father && P[s].father === P[id].father) || (P[id].mother && P[s].mother === P[id].mother)));
   const years = p => {
     if (p.born && p.died) return p.born + "–" + p.died;
-    if (p.born) return (p.sex === "f" ? "נולדה " : "נולד ") + p.born;
+    if (p.born) return ({ f: "נולדה ", m: "נולד " }[p.sex] || "") + p.born;
     if (p.died) return (p.sex === "f" ? "נפטרה " : "נפטר ") + p.died;
     return "";
   };
-  const full = p => p.name + " " + p.surname;
+  const full = p => (p.name + " " + p.surname).trim();
 
   // --- פריסה: כל זוג יושב מעל הילד שלו, האחים בעמודה לצד הצאצא הישיר ---
-  function rowsOf(id) {
-    const out = [];
-    siblingsOf(id).sort((a, b) => (parseInt(P[a].born) || 9999) - (parseInt(P[b].born) || 9999)).forEach(s => {
-      out.push({ id: s, sub: false });
-      if (P[s].spouse) out.push({ id: P[s].spouse, sub: true, rel: P[P[s].spouse].sex === "f" ? "אשתו " : "בעלה " });
-      childrenOf(s).forEach(c => out.push({ id: c, sub: true, rel: P[c].sex === "f" ? "בתם " : "בנם " }));
-    });
+  const byAge = (a, b) => (parseInt(P[a].born) || 9999) - (parseInt(P[b].born) || 9999);
+  function walk(id, lvl, rel, out) { // אדם, בן או בת הזוג, ואחריהם כל הצאצאים
+    const s = P[id].spouse;
+    out.push({ id, lvl, rel });
+    if (s) out.push({ id: s, lvl: lvl + 1, rel: { f: "אשתו ", m: "בעלה " }[P[s].sex] || "עם " });
+    childrenOf(id).sort(byAge).forEach(c => walk(c, lvl + 1, { f: "בתם ", m: "בנם " }[P[c].sex] || "", out));
     return out;
   }
+  const rowsOf = id => siblingsOf(id).sort(byAge).reduce((out, s) => walk(s, 0, "", out), []);
   function block(id, gen, showSibs) {
     const p = P[id], rows = showSibs ? rowsOf(id) : [];
     const group = W + (rows.length ? GAP + W : 0);
@@ -54,7 +54,11 @@
     })(tree);
     const top = []; let y = 0;
     for (let g = rowH.length - 1; g >= 0; g--) { top[g] = y; y += rowH[g] + ROW_GAP; }
-    size = { w: tree.width, h: y - ROW_GAP };
+    const kids = childrenOf(ROOT.father).sort(byAge).map(k => ({ id: k, rows: walk(k, 0, "", []) }));
+    const kidsW = kids.length * (W + GAP) - GAP, axis = (tree.M ? tree.M.width : 0) + COUPLE / 2;
+    const x0 = kids.length ? Math.max(0, kidsW / 2 - axis) : 0;
+    size = { w: Math.max(x0 + tree.width, kids.length ? x0 + axis + kidsW / 2 : 0),
+             h: kids.length ? y + Math.max(...kids.map(k => k.rows.length)) * LINE + 12 : y - ROW_GAP };
 
     cards.textContent = ""; svg.textContent = ""; pos = {}; chain = {};
     svg.setAttribute("width", size.w); svg.setAttribute("height", size.h);
@@ -79,7 +83,7 @@
         branch(curve(px + W / 2), p.line, thick(b.gen), p.linkStatus === "likely", [b.id]);
       }
       card(b.id, px, yy);
-      if (b.rows.length) stack(b, sx, yy);
+      if (b.rows.length) stack(b.rows, "sib:" + b.id, chain[b.id].slice(1), p.line, sx, yy);
       return { cx: px + W / 2, left: px, right: px + W };
     }
     function placeCouple(c, x0, below) {
@@ -92,7 +96,12 @@
       }
       return { x: (m || f).cx, y, bottom };
     }
-    placeCouple(tree, 0, null);
+    const base = placeCouple(tree, x0, null);
+    kids.forEach((k, i) => { // הראשון מימין, לפי סדר הקריאה
+      const x = x0 + axis + kidsW / 2 - W - i * (W + GAP), tx = x + W / 2, m = (base.bottom + y) / 2;
+      branch(`M${base.x} ${base.y}L${base.x} ${base.bottom}C${base.x} ${m + 14} ${tx} ${m - 14} ${tx} ${y + 4}`, "hoffert", 8, false, ["kid:" + k.id]);
+      stack(k.rows, "kid:" + k.id, [ROOT.father, ROOT.mother], "hoffert", x, y);
+    });
     paint();
   }
 
@@ -106,17 +115,17 @@
     if (t) { const l = document.createElement("span"); l.textContent = t; b.appendChild(l); }
     cards.appendChild(b); pos[id] = { x: x + W / 2, y: y + H / 2 };
   }
-  function stack(b, x, y) {
+  function stack(rows, owner, tail, line, x, y) {
     const d = document.createElement("div");
-    d.className = "stack " + P[b.id].line; d.style.left = x + "px"; d.style.top = y + "px"; d.dataset.of = b.id;
-    b.rows.forEach((r, i) => {
+    d.className = "stack " + line; d.style.left = x + "px"; d.style.top = y + "px"; d.dataset.of = owner;
+    rows.forEach((r, i) => {
       const p = P[r.id], e = document.createElement("button");
-      e.dataset.id = r.id; if (r.sub) e.className = "sub";
-      e.textContent = (r.rel || "") + p.name + " ";
+      e.dataset.id = r.id; if (r.lvl) { e.className = "sub"; e.style.paddingInlineStart = 8 + Math.min(r.lvl, 5) * 12 + "px"; }
+      e.textContent = r.rel + p.name + " "; e.title = full(p);
       const s = document.createElement("small"), t = p.born && p.died ? years(p) : p.born || (p.perished ? (p.sex === "f" ? "נספתה" : "נספה") : "");
       s.textContent = t; e.appendChild(s); d.appendChild(e);
       pos[r.id] = { x: x + W / 2, y: y + 6 + i * LINE + LINE / 2 };
-      chain[r.id] = ["sib:" + b.id].concat(chain[b.id].slice(1));
+      chain[r.id] = [owner].concat(tail);
     });
     cards.appendChild(d);
   }
@@ -132,7 +141,7 @@
     });
     if (!on) return;
     cards.querySelectorAll(".card").forEach(e => e.classList.toggle("dim", !on.has(e.dataset.id) && P[e.dataset.id].spouse !== selected));
-    cards.querySelectorAll(".stack").forEach(e => e.classList.toggle("dim", !on.has("sib:" + e.dataset.of)));
+    cards.querySelectorAll(".stack").forEach(e => e.classList.toggle("dim", !on.has(e.dataset.of)));
     svg.querySelectorAll("path").forEach(e => e.classList.toggle("dim", !e.dataset.owners.split(" ").some(o => on.has(o))));
   }
 
@@ -156,7 +165,7 @@
       panel.appendChild(dl);
     }
     const rel = el("div", "rel");
-    [["הורים", [p.father, p.mother].filter(Boolean)], [p.sex === "f" ? "בעל" : "אישה", p.spouse ? [p.spouse] : []],
+    [["הורים", [p.father, p.mother].filter(Boolean)], [{ f: "בעל", m: "אישה" }[p.sex] || "זוגיות", p.spouse ? [p.spouse] : []],
      ["אחים", siblingsOf(id)], ["ילדים", childrenOf(id)]].forEach(([label, list]) => {
       if (!list.length) return;
       rel.appendChild(el("span", "", label));
@@ -176,6 +185,7 @@
   function select(id, move) {
     selected = id;
     if (!pos[id]) { $("sibs").checked = true; layout(); }
+    if (!pos[id]) return;
     show(id, false); paint();
     history.replaceState(null, "", "#" + id);
     if (move) center(id); else reveal(id);
@@ -273,7 +283,7 @@
     else if (e.key === "Escape") { e.stopPropagation(); q.value = ""; search(); }
   });
 
-  addEventListener("keydown", e => { if (e.key === "Escape" && selected) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && selected && !$("gate").open) close(); });
   $("sibs").addEventListener("change", () => { layout(); if (selected && !pos[selected]) close(); fit(true); });
   let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => selected && pos[selected] ? reveal(selected) : start(), 150); });
 
@@ -281,6 +291,22 @@
     fit();
     if (view.k < .5) { const a = area(), p = pos.chaim || pos[ROOT.father]; view.k = .72; view.x = a.x + a.w / 2 - (p.x - 60) * view.k; view.y = a.h - size.h * view.k - 74; apply(); }
   }
+  // --- כניסה למשפחה: פענוח הדורות החיים בדפדפן בלבד ---
+  const gate = $("gate"), lock = $("lock");
+  if (window.PRIVATE) lock.hidden = false;
+  let open = false;
+  lock.onclick = () => { if (open) location.reload(); else { $("err").textContent = ""; gate.showModal(); $("pw").focus(); } };
+  $("cancel").onclick = () => gate.close();
+  $("unlock").onsubmit = async e => {
+    e.preventDefault(); const go = $("go"); go.disabled = true; $("err").textContent = "פותח…";
+    let data;
+    try { data = await window.FamilyPrivate.decrypt(window.PRIVATE, $("pw").value); }
+    catch (_) { $("err").textContent = "הסיסמה לא נכונה. בדקו אותה ונסו שוב."; go.disabled = false; $("pw").select(); return; }
+    window.FamilyPrivate.merge(window.TREE, data); ids.splice(0, ids.length, ...Object.keys(P));
+    $("pw").value = ""; go.disabled = false; gate.close(); open = true; lock.textContent = "הסתרת הדורות החיים";
+    if (selected) close(); layout(); fit(true);
+  };
+
   layout(); start();
   const h = decodeURIComponent(location.hash.slice(1)); if (P[h]) select(h, true);
 })();

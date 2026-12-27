@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>עריכת הדורות החיים</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{display:block;overflow:auto;background:var(--paper)}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 80px}
+  h2{font:700 24px/1.2 "Frank",serif;margin:40px 0 8px}
+  p,ol,ul{margin:8px 0;max-width:68ch}
+  a{color:var(--hoffert)}
+  textarea,input[type=password],input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:#fff;color:var(--ink);font:inherit}
+  textarea{min-height:190px;line-height:1.7;resize:vertical;white-space:pre;overflow:auto}
+  pre{background:var(--sky);padding:12px 16px;border-radius:4px;font:inherit;line-height:1.7;overflow:auto;margin:8px 0}
+  .section{margin:18px 0;padding-top:14px;border-top:1px solid var(--rule)}
+  label{display:block;font-weight:600;margin:14px 0 4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer}
+  .btn.main{background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .msg{font-weight:600;min-height:1.5em}
+  .bad{color:#9b1c1c}
+  .preview{margin:8px 0 0;color:var(--soft)}
+  .phrase{direction:rtl;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>עריכת הדורות החיים</h1>
+  <p>כאן כותבים את השמות ובוחרים סיסמה. הדף מצפין הכול בדפדפן שלך ויוצר קובץ להעלאה ל-repo. השמות והסיסמה לא נשלחים לשום מקום.</p>
+
+  <div id="existing" hidden>
+    <h2>יש כבר קובץ מוצפן</h2>
+    <p>כדי להמשיך ממנו, פתחו אותו בסיסמה. אחרת, הקובץ החדש יחליף אותו.</p>
+    <form id="open"><label for="oldpw">סיסמה</label><input id="oldpw" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn">פתיחה לעריכה</button></div></form>
+    <p id="openmsg" class="msg bad" role="alert"></p>
+  </div>
+
+  <h2>איך כותבים</h2>
+  <pre>* שם האב + שם האם
+- ילדה + בן זוגה
+-- נכד
+-- נכדה
+- ילד
+אח של האב + אשתו
+- בת דודה</pre>
+  <ul>
+    <li>שורה לכל אדם. אחרי + בא בן או בת הזוג.</li>
+    <li>כל מקף בתחילת השורה מוריד דור אחד. אפשר גם רווחים.</li>
+    <li>כוכבית מסמנת את ההורים שכבר מופיעים בתחתית העץ בלי שם.</li>
+    <li>למי שנפטר אפשר להוסיף שנים: משה (1930–1999).</li>
+  </ul>
+
+  <div id="sections"></div>
+  <div class="row"><button class="btn" id="add" type="button">הוספת ענף</button></div>
+
+  <h2>סיסמה</h2>
+  <p>הקובץ המוצפן גלוי לכולם, אז הסיסמה היא ההגנה היחידה. עדיף משפט ארוך ואקראי. אי אפשר לשחזר אותה, ולכן שמרו אותה במקום בטוח.</p>
+  <form id="save">
+    <label for="pw">סיסמה, לפחות 14 תווים</label>
+    <input id="pw" type="text" autocomplete="off" spellcheck="false">
+    <div class="row"><button class="btn" id="gen" type="button">הצעה לסיסמה חזקה</button>
+    <button class="btn main">הצפנה והורדת הקובץ</button></div>
+  </form>
+  <p id="msg" class="msg" role="status"></p>
+
+  <div id="next" hidden>
+    <h2>העלאה ל-repo</h2>
+    <ol>
+      <li>פתחו את <a href="https://github.com/avihai88/ofir_tree/upload/main" target="_blank" rel="noopener">דף ההעלאה של GitHub</a>.</li>
+      <li>גררו אליו את <b>private.js</b> שירד עכשיו. השם צריך להיות בדיוק כזה, בלי (1).</li>
+      <li>לחצו <b>Commit changes</b>. אחרי כמה דקות יופיע בעץ הכפתור <b>כניסה למשפחה</b>.</li>
+    </ol>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>document.write('<script src="private.js?' + Math.floor(Date.now() / 60000) + '"><\/script>')</script>
+<script src="private-lib.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = i => document.getElementById(i), P = window.TREE.people, L = window.FamilyPrivate, F = window.TREE.roots.father;
+  const secs = $("sections"); let dirty = false, count = 0;
+  const parents = Object.keys(P).filter(i => !P[i].hidden);
+  const label = i => P[i].name + " " + P[i].surname + (P[i].spouse ? " ו" + P[P[i].spouse].name : "");
+
+  function section(parent, text) {
+    const d = document.createElement("div"), n = ++count; d.className = "section";
+    const l = document.createElement("label"); l.textContent = "הילדים והצאצאים של"; l.htmlFor = "s" + n;
+    const s = document.createElement("select"); s.id = "s" + n;
+    parents.forEach(i => { if (P[i].spouse && P[i].sex === "f" && P[P[i].spouse]) return; s.add(new Option(label(i), i)); });
+    s.value = parent;
+    const t = document.createElement("textarea"); t.value = text; t.setAttribute("aria-label", "רשימת הצאצאים"); t.spellcheck = false;
+    const v = document.createElement("p"); v.className = "preview";
+    const show = () => {
+      let c = 0, star = false; (function w(a) { a.forEach(k => { c += k.mate ? 2 : 1; star = star || k.star; w(k.kids); }); })(L.parse(t.value));
+      v.textContent = !c ? "עוד אין כאן שמות." : c + " אנשים." + (s.value === P[F].father && !star ? " חסרה כוכבית בשורה של ההורים שבתחתית העץ." : "");
+    };
+    t.oninput = s.onchange = () => { dirty = true; show(); }; show();
+    d.append(l, s, t, v); secs.append(d); return t;
+  }
+  section("chaim", "* "); section("yosef", "");
+  $("add").onclick = () => section("pinchas-h", "").focus();
+
+  if (window.PRIVATE) $("existing").hidden = false;
+  $("open").onsubmit = async e => {
+    e.preventDefault(); $("openmsg").textContent = "";
+    try {
+      const d = await L.decrypt(window.PRIVATE, $("oldpw").value);
+      secs.textContent = ""; d.sections.forEach(s => section(s.parent, s.text)); $("pw").value = $("oldpw").value; $("existing").hidden = true; dirty = false;
+    } catch (_) { $("openmsg").textContent = "הסיסמה לא נכונה. בדקו אותה ונסו שוב."; }
+  };
+
+  $("gen").onclick = () => { // 25 תווים מתוך 32 = 125 ביט
+    const abc = "abcdefghjkmnpqrstuvwxyz23456789x".slice(0, 31), out = [];
+    while (out.length < 25) { const r = crypto.getRandomValues(new Uint8Array(1))[0]; if (r < 248) out.push(abc[r % 31]); }
+    $("pw").value = out.join("").match(/.{5}/g).join("-"); $("msg").className = "msg"; $("msg").textContent = "שמרו את הסיסמה לפני שממשיכים.";
+  };
+  $("save").onsubmit = async e => {
+    e.preventDefault(); const m = $("msg"), pw = $("pw").value;
+    const fail = t => { m.className = "msg bad"; m.textContent = t; };
+    const data = { v: 1, sections: [...secs.children].map(d => ({ parent: d.querySelector("select").value, text: d.querySelector("textarea").value.trimEnd() })).filter(s => L.parse(s.text).length) };
+    if (!data.sections.length) return fail("כתבו לפחות שם אחד.");
+    if (pw.length < 14) return fail("הסיסמה קצרה מדי. צריך לפחות 14 תווים.");
+    m.className = "msg"; m.textContent = "מצפין…";
+    try {
+      const box = await L.encrypt(data, pw);
+      await L.decrypt(box, pw);
+      const u = URL.createObjectURL(new Blob(["window.PRIVATE = " + JSON.stringify(box) + ";\n"], { type: "text/javascript" }));
+      const a = document.createElement("a"); a.href = u; a.download = "private.js"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      m.textContent = "הקובץ private.js ירד."; $("next").hidden = false; dirty = false;
+    } catch (_) { fail("ההצפנה נכשלה. פתחו את הדף דרך הכתובת שלו ב-GitHub Pages ונסו שוב."); }
+  };
+  addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

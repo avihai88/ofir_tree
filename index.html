@@ -21,6 +21,7 @@
       <ul id="hits" role="listbox" hidden></ul>
     </div>
     <label class="check"><input id="sibs" type="checkbox" checked> אחים ואחיות</label>
+    <button id="lock" class="lock" hidden>כניסה למשפחה</button>
   </div>
 </header>
 
@@ -42,8 +43,20 @@
 
   <aside id="panel" aria-live="polite" hidden></aside>
 </main>
+<dialog id="gate" aria-labelledby="gt">
+  <form id="unlock">
+    <h2 id="gt">כניסה למשפחה</h2>
+    <p>הסיסמה תציג גם את הילדים, הנכדים והנינים.</p>
+    <label for="pw">סיסמה</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p id="err" role="alert"></p>
+    <div><button id="go">כניסה</button><button id="cancel" type="button">ביטול</button></div>
+  </form>
+</dialog>
 <noscript>כדי לראות את העץ צריך להפעיל JavaScript בדפדפן.</noscript>
 <script src="data.js"></script>
+<script>document.write('<script src="private.js?' + Math.floor(Date.now() / 60000) + '"><\/script>')</script>
+<script src="private-lib.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
