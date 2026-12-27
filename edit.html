@@ -12,7 +12,7 @@
   h2{font:700 24px/1.2 "Frank",serif;margin:40px 0 8px}
   p,ol,ul{margin:8px 0;max-width:68ch}
   a{color:var(--hoffert)}
-  textarea,input[type=password],input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:#fff;color:var(--ink);font:inherit}
+  textarea,input[type=file],input[type=password],input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:#fff;color:var(--ink);font:inherit}
   textarea{min-height:190px;line-height:1.7;resize:vertical;white-space:pre;overflow:auto}
   pre{background:var(--sky);padding:12px 16px;border-radius:4px;font:inherit;line-height:1.7;overflow:auto;margin:8px 0}
   .section{margin:18px 0;padding-top:14px;border-top:1px solid var(--rule)}
@@ -40,7 +40,13 @@
     <p id="openmsg" class="msg bad" role="alert"></p>
   </div>
 
-  <h2>איך כותבים</h2>
+  <h2>מקובץ family.txt</h2>
+  <p>אם כתבתם את הסיסמה ואת השמות בקובץ family.txt, בחרו אותו כאן וההצפנה תתבצע מיד. הקובץ נקרא בדפדפן בלבד. אל תעלו אותו ל-repo.</p>
+  <label for="file">בחירת הקובץ family.txt</label>
+  <input id="file" type="file" accept=".txt,text/plain">
+  <p id="filemsg" class="msg" role="status"></p>
+
+  <h2>או כתיבה כאן</h2>
   <pre>* שם האב + שם האם
 - ילדה + בן זוגה
 -- נכד
@@ -120,8 +126,31 @@
     while (out.length < 25) { const r = crypto.getRandomValues(new Uint8Array(1))[0]; if (r < 248) out.push(abc[r % 31]); }
     $("pw").value = out.join("").match(/.{5}/g).join("-"); $("msg").className = "msg"; $("msg").textContent = "שמרו את הסיסמה לפני שממשיכים.";
   };
-  $("save").onsubmit = async e => {
-    e.preventDefault(); const m = $("msg"), pw = $("pw").value;
+  $("file").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const m = $("filemsg"), bad = t => { m.className = "msg bad"; m.textContent = t; };
+    const text = (await f.text()).replace(/^\uFEFF/, ""); e.target.value = "";
+    const plain = s => s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim(), norm = s => plain(s).replace(/\s+/g, " ");
+    let pw = null; const list = [];
+    for (const line of text.split(/\r?\n/)) {
+      const c = plain(line), h = c.match(/^\[(.*)\]$/), p = c.match(/^סיסמה\s*:(.*)$/);
+      if (c[0] === "#") continue;
+      if (h) {
+        const id = parents.find(i => norm(label(i)) === norm(h[1]));
+        if (!id) return bad("הכותרת [" + h[1] + "] לא מתאימה לאף זוג בעץ. כתבו אותה כמו ברשימת הבחירה שלמטה.");
+        list.push({ parent: id, text: "" });
+      } else if (p && !list.length) pw = p[1].trim();
+      else if (c) { if (!list.length) return bad("יש שמות לפני הכותרת הראשונה בסוגריים מרובעים."); list[list.length - 1].text += line + "\n"; }
+    }
+    if (!pw || pw === "כתבו כאן סיסמה") return bad("עוד אין סיסמה בקובץ. כתבו אותה בשורה שמתחילה ב\"סיסמה:\", שמרו ובחרו את הקובץ שוב.");
+    if (!list.length) return bad("לא נמצאה בקובץ כותרת בסוגריים מרובעים.");
+    secs.textContent = ""; list.forEach(s => section(s.parent, s.text)); $("pw").value = pw;
+    m.className = "msg"; m.textContent = "";
+    await save(m);
+  };
+  $("save").onsubmit = e => { e.preventDefault(); save($("msg")); };
+  async function save(m) {
+    const pw = $("pw").value;
     const fail = t => { m.className = "msg bad"; m.textContent = t; };
     const data = { v: 1, sections: [...secs.children].map(d => ({ parent: d.querySelector("select").value, text: d.querySelector("textarea").value.trimEnd() })).filter(s => L.parse(s.text).length) };
     if (!data.sections.length) return fail("כתבו לפחות שם אחד.");
@@ -132,9 +161,9 @@
       await L.decrypt(box, pw);
       const u = URL.createObjectURL(new Blob(["window.PRIVATE = " + JSON.stringify(box) + ";\n"], { type: "text/javascript" }));
       const a = document.createElement("a"); a.href = u; a.download = "private.js"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
-      m.textContent = "הקובץ private.js ירד."; $("next").hidden = false; dirty = false;
+      m.textContent = "הקובץ private.js ירד. הצעדים להעלאה בתחתית הדף."; $("next").hidden = false; dirty = false;
     } catch (_) { fail("ההצפנה נכשלה. פתחו את הדף דרך הכתובת שלו ב-GitHub Pages ונסו שוב."); }
-  };
+  }
   addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 })();
 </script>
