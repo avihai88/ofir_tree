@@ -1,4 +1,4 @@
-(function () {
+window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
   "use strict";
   const P = window.TREE.people, ROOT = window.TREE.roots;
   const W = 172, H = 98, GAP = 14, COUPLE = 32, ROW_GAP = 78, LINE = 32;
@@ -99,8 +99,8 @@
     const base = placeCouple(tree, x0, null);
     kids.forEach((k, i) => { // הראשון מימין, לפי סדר הקריאה
       const x = x0 + axis + kidsW / 2 - W - i * (W + GAP), tx = x + W / 2, m = (base.bottom + y) / 2;
-      branch(`M${base.x} ${base.y}L${base.x} ${base.bottom}C${base.x} ${m + 14} ${tx} ${m - 14} ${tx} ${y + 4}`, "hoffert", 8, false, ["kid:" + k.id]);
-      stack(k.rows, "kid:" + k.id, [ROOT.father, ROOT.mother], "hoffert", x, y);
+      branch(`M${base.x} ${base.y}L${base.x} ${base.bottom}C${base.x} ${m + 14} ${tx} ${m - 14} ${tx} ${y + 4}`, "blue", 8, false, ["kid:" + k.id]);
+      stack(k.rows, "kid:" + k.id, [ROOT.father, ROOT.mother], "blue", x, y);
     });
     paint();
   }
@@ -130,7 +130,7 @@
     cards.appendChild(d);
   }
 
-  // --- הדגשת הדרך מהאדם שנבחר עד למשפחת אופיר ---
+  // --- הדגשת הדרך מהאדם שנבחר עד לתחתית העץ ---
   function paint() {
     const on = selected && pos[selected] ? new Set(chain[selected]) : null;
     world.classList.toggle("focus", !!on);
@@ -283,7 +283,7 @@
     else if (e.key === "Escape") { e.stopPropagation(); q.value = ""; search(); }
   });
 
-  addEventListener("keydown", e => { if (e.key === "Escape" && selected && !$("gate").open) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && selected) close(); });
   $("sibs").addEventListener("change", () => { layout(); if (selected && !pos[selected]) close(); fit(true); });
   let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => selected && pos[selected] ? reveal(selected) : start(), 150); });
 
@@ -291,22 +291,6 @@
     fit();
     if (view.k < .5) { const a = area(), p = pos.chaim || pos[ROOT.father]; view.k = .72; view.x = a.x + a.w / 2 - (p.x - 60) * view.k; view.y = a.h - size.h * view.k - 74; apply(); }
   }
-  // --- כניסה למשפחה: פענוח הדורות החיים בדפדפן בלבד ---
-  const gate = $("gate"), lock = $("lock");
-  if (window.PRIVATE) lock.hidden = false;
-  let open = false;
-  lock.onclick = () => { if (open) location.reload(); else { $("err").textContent = ""; gate.showModal(); $("pw").focus(); } };
-  $("cancel").onclick = () => gate.close();
-  $("unlock").onsubmit = async e => {
-    e.preventDefault(); const go = $("go"); go.disabled = true; $("err").textContent = "פותח…";
-    let data;
-    try { data = await window.FamilyPrivate.decrypt(window.PRIVATE, $("pw").value); }
-    catch (_) { $("err").textContent = "הסיסמה לא נכונה. בדקו אותה ונסו שוב."; go.disabled = false; $("pw").select(); return; }
-    window.FamilyPrivate.merge(window.TREE, data); ids.splice(0, ids.length, ...Object.keys(P));
-    $("pw").value = ""; go.disabled = false; gate.close(); open = true; lock.textContent = "הסתרת הדורות החיים";
-    if (selected) close(); layout(); fit(true);
-  };
-
   layout(); start();
   const h = decodeURIComponent(location.hash.slice(1)); if (P[h]) select(h, true);
-})();
+};

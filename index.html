@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>עץ משפחת אופיר</title>
+<title>עץ משפחה</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 31V17M16 20C16 12 6 14 6 4M16 20c0-8 10-6 10-16' fill='none' stroke='%232f7048' stroke-width='5' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
 <header>
   <div class="title">
-    <h1>עץ משפחת אופיר</h1>
-    <p>מקולבושוב ומחולויוב, דרך וינה, לרמת גן ולמושב חרות</p>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
   </div>
   <div class="tools">
     <div class="search">
@@ -21,7 +21,7 @@
       <ul id="hits" role="listbox" hidden></ul>
     </div>
     <label class="check"><input id="sibs" type="checkbox" checked> אחים ואחיות</label>
-    <button id="lock" class="lock" hidden>כניסה למשפחה</button>
+    <button id="lock" class="lock">נעילה</button>
   </div>
 </header>
 
@@ -43,20 +43,19 @@
 
   <aside id="panel" aria-live="polite" hidden></aside>
 </main>
-<dialog id="gate" aria-labelledby="gt">
+<div id="gate">
   <form id="unlock">
-    <h2 id="gt">כניסה למשפחה</h2>
-    <p>הסיסמה תציג גם את הילדים, הנכדים והנינים.</p>
+    <h1>עץ משפחה</h1>
     <label for="pw">סיסמה</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
+    <input id="pw" type="password" autocomplete="current-password" required autofocus>
     <p id="err" role="alert"></p>
-    <div><button id="go">כניסה</button><button id="cancel" type="button">ביטול</button></div>
+    <button id="go">כניסה</button>
   </form>
-</dialog>
+</div>
 <noscript>כדי לראות את העץ צריך להפעיל JavaScript בדפדפן.</noscript>
-<script src="data.js"></script>
-<script>document.write('<script src="private.js?' + Math.floor(Date.now() / 60000) + '"><\/script>')</script>
-<script src="private-lib.js"></script>
+<script>document.write('<script src="tree.js?' + Math.floor(Date.now() / 60000) + '"><\/script>')</script>
+<script src="crypt.js"></script>
 <script src="app.js"></script>
+<script src="lock.js"></script>
 </body>
 </html>
