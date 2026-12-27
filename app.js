@@ -287,9 +287,9 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
   $("sibs").addEventListener("change", () => { layout(); if (selected && !pos[selected]) close(); fit(true); });
   let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => selected && pos[selected] ? reveal(selected) : start(), 150); });
 
-  function start() { // בטלפון מתחילים מלמטה, מהשורש, כדי שהטקסט יהיה קריא
+  function start() { // בטלפון מתחילים מזוג השורש, כדי שהטקסט יהיה קריא
     fit();
-    if (small() && view.k < .5) { const a = area(), p = pos.chaim || pos[ROOT.father]; view.k = .72; view.x = a.x + a.w / 2 - (p.x - 60) * view.k; view.y = a.h - size.h * view.k - 74; apply(); }
+    if (small() && view.k < .5) { const a = area(), f = pos[ROOT.father], m = pos[ROOT.mother] || f; view.k = .72; view.x = a.x + a.w / 2 - (f.x + m.x) / 2 * view.k; view.y = Math.max(a.h * .3 - f.y * view.k, a.h - size.h * view.k - 74); apply(); }
   }
   layout(); start();
   const h = decodeURIComponent(location.hash.slice(1)); if (P[h]) select(h, true);
