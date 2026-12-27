@@ -94,7 +94,7 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
         branch(`M${m.right} ${y}L${f.left} ${y}`, P[c.F.id].line, 4, false, [c.F.id, c.M.id]);
         return { x: (m.right + f.left) / 2, y, bottom };
       }
-      return { x: (m || f).cx, y, bottom };
+      return { x: (m || f).cx, y: yy + H, bottom };
     }
     const base = placeCouple(tree, x0, null);
     kids.forEach((k, i) => { // הראשון מימין, לפי סדר הקריאה
