@@ -79,7 +79,8 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
         const c = placeCouple(b.up, x0 + (b.width - b.up.width) / 2, b.id);
         const start = `M${c.x} ${c.y}L${c.x} ${c.bottom}`, mid = (c.bottom + yy) / 2;
         const curve = tx => `${start}C${c.x} ${mid + 14} ${tx} ${mid - 14} ${tx} ${yy + 4}`;
-        if (b.rows.length) branch(curve(sx + W / 2), p.line, thick(b.gen + 1), false, ["sib:" + b.id]);
+        const sibs = b.rows.filter(r => (p.father && P[r.id].father === p.father) || (p.mother && P[r.id].mother === p.mother));
+        if (b.rows.length) branch(curve(sx + W / 2), p.line, thick(b.gen + 1), sibs.every(r => P[r.id].linkStatus === "likely"), ["sib:" + b.id]);
         branch(curve(px + W / 2), p.line, thick(b.gen), p.linkStatus === "likely", [b.id]);
       }
       card(b.id, px, yy);
