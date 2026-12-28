@@ -78,6 +78,16 @@ main{position:relative;flex:1;min-height:0;overflow:hidden}
 #panel .latin{direction:ltr;text-align:right;color:var(--soft);margin:2px 0 0}
 #panel .state{margin:14px 0 0;font-weight:600}
 #panel .note{margin:8px 0 0}
+#panel .photos{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 0}
+#panel figure{margin:0;flex:1 1 150px;max-width:260px}
+#panel figure button{display:block;width:100%;min-height:120px;padding:0;border:0;background:var(--rule);cursor:zoom-in}
+#panel figure img{display:block;width:100%;height:auto}
+#panel figcaption{margin:6px 0 0;font-size:15px;line-height:1.4}
+dialog.photo{max-width:94vw;max-height:94vh;padding:16px;border:0;background:var(--paper);color:var(--ink);text-align:center}
+dialog.photo::backdrop{background:rgb(20 20 20/.8)}
+dialog.photo img{display:block;margin:0 auto;max-width:100%;height:72vh;object-fit:contain}
+dialog.photo p{margin:10px 0}
+dialog.photo button{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer}
 #panel h3{font:600 17px/1.3 "Assist",sans-serif;margin:24px 0 6px}
 #panel dl{margin:20px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 #panel dt{font-weight:600;white-space:nowrap}

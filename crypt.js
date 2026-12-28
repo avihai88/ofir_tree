@@ -24,6 +24,13 @@ window.TreeCrypt = (function () {
     const n = new DataView(p.buffer).getUint32(0);
     return JSON.parse(new TextDecoder().decode(p.slice(4, 4 + n)));
   }
+  // קובץ מוצפן מתיקיית media: 12 בתים של IV ואחריהם התמונה
+  async function photo(name, mediaKey) {
+    const r = await fetch("media/" + name); if (!r.ok) throw new Error(r.status);
+    const b = new Uint8Array(await r.arrayBuffer()), k = await crypto.subtle.importKey("raw", un64(mediaKey), "AES-GCM", false, ["decrypt"]);
+    const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12));
+    return URL.createObjectURL(new Blob([new Uint8Array(p, 4, new DataView(p).getUint32(0))], { type: "image/jpeg" }));
+  }
 
-  return { encrypt, decrypt };
+  return { encrypt, decrypt, photo };
 })();

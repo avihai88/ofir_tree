@@ -147,6 +147,23 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
 
   // --- כרטיס פרטים ---
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // תמונות: עותק מוצפן שנשמר ב-repo, ונפתח רק כשמציגים את הכרטיס
+  const shots = {};
+  function photos(p) {
+    const box = el("div", "photos");
+    p.photos.forEach(([file, text, url]) => {
+      const f = el("figure"), b = el("button"), img = el("img"), cap = el("figcaption", "", text + " "), a = el("a", "", "למקור");
+      img.alt = text; b.setAttribute("aria-label", "הגדלה: " + text); b.disabled = true; b.appendChild(img);
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; cap.appendChild(a); f.append(b, cap); box.appendChild(f);
+      (shots[file] = shots[file] || window.TreeCrypt.photo(file, window.TREE.mediaKey)).then(src => {
+        img.src = src; b.disabled = false;
+        b.onclick = () => { const d = el("dialog", "photo"), big = el("img"), x = el("button", "", "סגירה");
+          big.src = src; big.alt = text; x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; d.onclose = () => d.remove();
+          d.append(big, el("p", "", text), x); document.body.appendChild(d); d.showModal(); };
+      }, () => { delete shots[file]; b.replaceWith(el("p", "note", "התמונה לא נטענה. רעננו את הדף ונסו שוב.")); });
+    });
+    return box;
+  }
   function show(id, focusPanel) {
     const p = P[id]; panel.textContent = ""; panel.className = p.line;
     const x = el("button", "close", "×"); x.setAttribute("aria-label", "סגירה"); x.onclick = close; panel.appendChild(x);
@@ -157,6 +174,7 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
       family: "לפי עדות המשפחה",
       likely: "סביר, עוד לא אומת במסמך מקורי"
     }[p.status]));
+    if (p.photos) panel.appendChild(photos(p));
     if (p.note) panel.appendChild(el("p", "note", p.note));
     if (p.place) panel.appendChild(el("p", "note", p.place));
     if (p.facts.length) {
