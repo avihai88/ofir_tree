@@ -197,6 +197,7 @@ window.startTree = function () { // נקרא מ-lock.js אחרי הפענוח
       const ul = el("ul");
       p.sources.forEach(([t, u]) => { const li = el("li"), a = el("a", "", t); a.href = u; a.target = "_blank"; a.rel = "noopener"; li.appendChild(a); ul.appendChild(li); });
       panel.appendChild(ul);
+      if (p.sources.some(([, u]) => u.includes("jri-poland.org"))) { const c = el("p", "note", "Certain genealogical information set forth herein is based upon research performed on the website of Jewish Records Indexing-Poland, Inc. (www.jri-poland.org)."); c.dir = "ltr"; panel.appendChild(c); }
     }
     panel.hidden = false; panel.scrollTop = 0;
     if (focusPanel) x.focus({ preventScroll: true });
